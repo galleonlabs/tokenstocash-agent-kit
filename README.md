@@ -1,0 +1,70 @@
+# tokensto.cash agent kit
+
+Ask what spare Claude, OpenAI, Gemini or OpenRouter API credit could earn on the Surplus Intelligence market. The kit connects assistants to live market prices, upper-bound monthly estimates, listing requirements and a link to start listing. It also includes the seller skill, which guides agents through listing spare capacity with a local CLI. Cash-out through USDCtoFiat is a separate manual step.
+
+## MCP server
+
+Connect to https://tokensto.cash/mcp over Streamable HTTP. The endpoint is free and read-only, requires no sign-in, and never accepts an API key.
+
+- `market_snapshot` shows what models sold for in the last 24 hours, with filters for provider or model.
+- `estimate_earnings` gives an upper-bound monthly estimate for a plan or provider credit and explains its basis.
+- `check_eligibility` shows which providers and plans can be listed, their funding requirements and setup guides.
+- `start_listing` returns the listing URL with the provider preselected.
+
+Market figures describe Surplus-wide activity, not tokensto.cash earnings. Estimates are upper bounds, the lower bound is $0, and nothing is guaranteed. Check your provider's terms before listing. See the [current market figures](https://tokensto.cash/market.md).
+
+### Claude Code
+
+```sh
+claude mcp add --transport http tokensto-cash https://tokensto.cash/mcp
+```
+
+### Claude Desktop
+
+Under Customize → Connectors, add a custom connector with the URL `https://tokensto.cash/mcp`. See [Claude's custom connector instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+### Cursor
+
+Add this to your project's `.cursor/mcp.json`. The kit includes the same server entry in [`.mcp.json`](.mcp.json).
+
+```json
+{
+  "mcpServers": {
+    "tokensto-cash": {
+      "type": "http",
+      "url": "https://tokensto.cash/mcp"
+    }
+  }
+}
+```
+
+### VS Code
+
+Add this to your project's `.vscode/mcp.json`.
+
+```json
+{
+  "servers": {
+    "tokensto-cash": {
+      "type": "http",
+      "url": "https://tokensto.cash/mcp"
+    }
+  }
+}
+```
+
+## Seller skill
+
+```sh
+npx skills add https://tokensto.cash
+```
+
+The [sell-unused-tokens guide](https://tokensto.cash/skills/sell-unused-tokens) explains browser sign-in for pairing and how the local CLI prompts for a key.
+
+## Glama
+
+[tokensto.cash MCP connector on Glama](https://glama.ai/mcp/connectors/cash.tokensto/sell)
+
+## Operator and support
+
+Galleon Labs Ltd · gm@galleonlabs.io · [tokensto.cash](https://tokensto.cash/?utm_source=github-agent-kit&utm_medium=repo&utm_campaign=agent-directories)

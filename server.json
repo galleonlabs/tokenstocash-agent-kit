@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "cash.tokensto/sell",
+  "title": "tokensto.cash",
+  "description": "Live Surplus market prices and what unused Claude, OpenAI or OpenRouter API credit could return.",
+  "version": "1.0.0",
+  "websiteUrl": "https://tokensto.cash",
+  "icons": [
+    {
+      "src": "https://tokensto.cash/logo-400.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "400x400"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://tokensto.cash/mcp"
+    }
+  ]
+}

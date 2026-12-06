@@ -1,0 +1,14 @@
+{
+  "name": "tokensto-cash",
+  "displayName": "tokensto.cash",
+  "description": "Live Surplus market prices and what spare Claude, OpenAI or OpenRouter API credit could earn. Free, no sign-in.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Galleon Labs"
+  },
+  "license": "MIT",
+  "logo": "./logo-400.png",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "keywords": ["ai-credits", "llm-api", "mcp", "surplus", "usdc"]
+}
