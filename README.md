@@ -1,3 +1,17 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-on-navy.png">
+    <img src="assets/wordmark-on-white.png" alt="tokensto.cash" width="420">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://tokensto.cash"><img src="https://img.shields.io/badge/site-tokensto.cash-0B1B2B?labelColor=0B1B2B&color=FFC233" alt="tokensto.cash"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0B1B2B?labelColor=0B1B2B&color=FFC233" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/MCP-Streamable_HTTP-0B1B2B?labelColor=0B1B2B&color=FFC233" alt="MCP over Streamable HTTP">
+  <a href="https://glama.ai/mcp/connectors/cash.tokensto/sell"><img src="https://glama.ai/mcp/connectors/cash.tokensto/sell/badges/score.svg" alt="tokensto.cash MCP connector on Glama"></a>
+</p>
+
 # tokensto.cash agent kit
 
 Ask what spare Claude, OpenAI, Gemini or OpenRouter API credit could earn on the Surplus Intelligence market. The kit connects assistants to live market prices, upper-bound monthly estimates, listing requirements and a link to start listing. It also includes the seller skill, which guides agents through listing spare capacity with a local CLI. Cash-out through USDCtoFiat is a separate manual step.
@@ -67,4 +81,4 @@ The [sell-unused-tokens guide](https://tokensto.cash/skills/sell-unused-tokens) 
 
 ## Operator and support
 
-Galleon Labs Ltd · gm@galleonlabs.io · [tokensto.cash](https://tokensto.cash/?utm_source=github-agent-kit&utm_medium=repo&utm_campaign=agent-directories)
+Operator: Galleon Labs Ltd. Support: gm@galleonlabs.io. Site: [tokensto.cash](https://tokensto.cash/?utm_source=github-agent-kit&utm_medium=repo&utm_campaign=agent-directories)
