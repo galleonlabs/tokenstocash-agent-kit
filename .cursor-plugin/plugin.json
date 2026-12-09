@@ -2,9 +2,9 @@
   "name": "tokensto-cash",
   "displayName": "tokensto.cash",
   "description": "Live Surplus market prices and what spare Claude, OpenAI or OpenRouter API credit could earn. Free, no sign-in.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
-    "name": "Galleon Labs"
+    "name": "tokensto.cash"
   },
   "license": "MIT",
   "logo": "./logo-400.png",
