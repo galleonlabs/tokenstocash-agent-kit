@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
-const VERSION = "2.2.0";
+const VERSION = "2.2.1";
 const DEFAULT_ORIGIN = "https://tokensto.cash";
 const CONFIG_PATH = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "tokenstocash", "session.json");
 
