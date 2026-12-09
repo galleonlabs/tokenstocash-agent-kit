@@ -3,8 +3,8 @@ name: sell-unused-tokens
 description: List unused LLM provider capacity on tokensto.cash with its secret-safe local CLI when the user wants to earn USDC from paid inference requests and their provider terms permit that use. Provider credit balances are not transferred or withdrawn; cash-out remains manual.
 license: MIT
 metadata:
-  author: Galleon Labs
-  version: "2.2.0"
+  author: tokensto.cash
+  version: "2.2.1"
   homepage: https://tokensto.cash/skills/sell-unused-tokens
 ---
 
