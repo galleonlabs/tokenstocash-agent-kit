@@ -14,7 +14,7 @@
 
 # tokensto.cash agent kit
 
-Ask what spare Claude, OpenAI, Gemini or OpenRouter API credit could earn on the Surplus Intelligence market. The kit connects assistants to live market prices, upper-bound monthly estimates, listing requirements and a link to start listing. It also includes the seller skill, which guides agents through listing spare capacity with a local CLI. Cash-out through USDCtoFiat is a separate manual step.
+Ask what spare Claude, OpenAI, Gemini or OpenRouter API credit could earn on the Surplus Intelligence market. The kit connects assistants to live market prices, upper-bound monthly estimates, listing requirements and a link to start listing. It also includes the seller skill, which guides agents through listing spare capacity with a local CLI. Cash out to your bank in the app at https://tokensto.cash/cash-out.
 
 ## MCP server
 
