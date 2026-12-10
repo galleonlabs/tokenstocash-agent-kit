@@ -73,7 +73,7 @@ Run `node "$CLI" logout` only when the user wants to remove the local session co
 
 ## Authority boundary
 
-The paired token can only discover supported providers, probe a credential, create listings, and read listing status. It cannot cash out, send USDC, change payout settings, pause, delete, or relist offers. Never try to work around that boundary. If the user wants to cash out, direct them to https://usdctofiat.xyz/sell/?utm_source=tokensto.cash&utm_medium=referral&utm_campaign=cashout and leave wallet approval to them.
+The paired token can only discover supported providers, probe a credential, create listings, and read listing status. It cannot cash out, send USDC, change payout settings, pause, delete, or relist offers. Never try to work around that boundary. If the user wants to cash out, direct them to https://tokensto.cash/cash-out and leave wallet approval to them.
 
 ## Failures
 
