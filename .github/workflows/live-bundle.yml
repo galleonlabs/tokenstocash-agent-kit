@@ -1,0 +1,29 @@
+# Compares the mirrored seller skill with the bundle tokensto.cash serves.
+# Only a pull request that touches the skill runs it, so a newer live bundle never blocks other work.
+name: Live bundle
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - skills/**
+      - scripts/sync-skill.mjs
+      - .github/workflows/live-bundle.yml
+  pull_request:
+    paths: *paths
+  schedule:
+    - cron: 41 7 * * 1
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node scripts/sync-skill.mjs --check
