@@ -1,14 +1,15 @@
-// Copies the published sell-unused-tokens bundle into skills/, byte for byte.
+// Replaces skills/sell-unused-tokens with the published bundle, byte for byte.
+// Anything else in that folder is deleted.
 // Usage: node scripts/sync-skill.mjs [--check]
 //   --check  change nothing; exit 1 when this checkout differs from the live bundle
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const name = "sell-unused-tokens";
 const origin = "https://tokensto.cash";
 const bundle = new URL("/.well-known/agent-skills/", origin);
-const folder = fileURLToPath(new URL(`../skills/${name}/`, import.meta.url));
+const folder = fileURLToPath(new URL(`../skills/${name}`, import.meta.url));
 const [option, ...rest] = process.argv.slice(2);
 const check = option === "--check";
 if (rest.length || (option && !check)) throw new Error("Usage: node scripts/sync-skill.mjs [--check]");
@@ -34,15 +35,19 @@ if (!Array.isArray(files) || !files.includes("SKILL.md") || !files.every(isSafeP
 }
 
 const published = new Map(await Promise.all(files.map(async (file) => [file, await download(`${name}/${file}`)])));
-const entries = await readdir(folder, { recursive: true, withFileTypes: true });
-const local = entries.filter((entry) => !entry.isDirectory())
-  .map((entry) => join(entry.parentPath, entry.name).slice(folder.length));
+const entries = await readdir(folder, { recursive: true, withFileTypes: true }).catch((error) => {
+  if (error.code === "ENOENT") return []; // first run
+  throw error;
+});
+const local = new Map(entries.filter((entry) => !entry.isDirectory())
+  .map((entry) => [relative(folder, join(entry.parentPath, entry.name)).split(sep).join("/"), entry]));
 
-const removed = local.filter((file) => !published.has(file));
+const removed = [...local.keys()].filter((file) => !published.has(file));
 const changed = [];
 for (const [file, bytes] of published) {
-  const current = await readFile(join(folder, file)).catch(() => null);
-  if (!current?.equals(bytes)) changed.push(file);
+  // A symbolic link counts as a difference even when it points at the same bytes.
+  const same = local.get(file)?.isFile() && (await readFile(join(folder, file))).equals(bytes);
+  if (!same) changed.push(file);
 }
 
 if (!changed.length && !removed.length) {
@@ -53,13 +58,11 @@ if (!changed.length && !removed.length) {
   console.error("Run node scripts/sync-skill.mjs and commit the result.");
   process.exitCode = 1;
 } else {
-  for (const file of changed) {
+  await rm(folder, { recursive: true, force: true });
+  for (const [file, bytes] of published) {
     await mkdir(dirname(join(folder, file)), { recursive: true });
-    await writeFile(join(folder, file), published.get(file));
-    console.log(`updated ${file}`);
+    await writeFile(join(folder, file), bytes);
   }
-  for (const file of removed) {
-    await rm(join(folder, file));
-    console.log(`removed ${file}`);
-  }
+  for (const file of changed) console.log(`updated ${file}`);
+  for (const file of removed) console.log(`removed ${file}`);
 }
