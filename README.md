@@ -37,6 +37,12 @@ claude mcp add --transport http tokensto-cash https://tokensto.cash/mcp
 
 Under Customize → Connectors, add a custom connector with the URL `https://tokensto.cash/mcp`. See [Claude's custom connector instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 
+### Codex
+
+```sh
+codex mcp add tokensto-cash --url https://tokensto.cash/mcp
+```
+
 ### Cursor
 
 Add this to your project's `.cursor/mcp.json`. The kit includes the same server entry in [`.mcp.json`](.mcp.json).
@@ -75,9 +81,17 @@ npx skills add https://tokensto.cash
 
 The [sell-unused-tokens guide](https://tokensto.cash/skills/sell-unused-tokens) explains browser sign-in for pairing and how the local CLI prompts for a key.
 
-## Glama
+## Work on this repository
 
-[tokensto.cash MCP connector on Glama](https://glama.ai/mcp/connectors/cash.tokensto/sell)
+`skills/sell-unused-tokens` is a byte-for-byte copy of the bundle served at tokensto.cash, so changes to it start there. The checks need Node.js 20.12 or later and nothing else:
+
+```sh
+node scripts/check.mjs                # manifests, README links and the bundled CLI, offline
+node scripts/sync-skill.mjs --check   # compare the skill with the live bundle
+node scripts/sync-skill.mjs           # copy the live bundle here
+```
+
+Issues and pull requests for the manifests, install steps and docs are welcome. Report vulnerabilities [privately](https://github.com/galleonlabs/.github/blob/main/SECURITY.md).
 
 ## Operator and support
 

@@ -1,8 +1,8 @@
 {
   "name": "tokensto-cash",
   "displayName": "tokensto.cash",
-  "description": "Live Surplus market prices and what spare Claude, OpenAI or OpenRouter API credit could earn. Free, no sign-in.",
-  "version": "1.0.2",
+  "description": "Live Surplus market prices and what spare Claude, OpenAI, Gemini or OpenRouter API credit could earn. Free, no sign-in.",
+  "version": "1.0.3",
   "author": {
     "name": "tokensto.cash"
   },
