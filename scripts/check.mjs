@@ -14,25 +14,27 @@ assert.equal(remotes.length, 1, "server.json lists one remote");
 const endpoint = remotes[0].url;
 assert.equal(endpoint, `${websiteUrl}/mcp`, "server.json: the remote is the site's MCP endpoint");
 
-// Claude Code reads .mcp.json and Cursor plugins read mcp.json, so both exist with one content.
+// Claude Code reads .mcp.json and Grok Build (formerly Cursor) plugins read mcp.json, so both exist with one content.
 const servers = json(".mcp.json").mcpServers;
 assert.deepEqual(json("mcp.json").mcpServers, servers, "mcp.json matches .mcp.json");
 assert.deepEqual(servers, { "tokensto-cash": { type: "http", url: endpoint } }, ".mcp.json points at the endpoint");
 
 const plugin = json(".cursor-plugin/plugin.json");
-for (const key of ["logo", "skills", "mcpServers"]) {
-  assert.ok(existsSync(join(root, plugin[key])), `.cursor-plugin/plugin.json: ${key} exists`);
+for (const path of [plugin.logo, plugin.skills, plugin.mcpServers].filter(Boolean)) {
+  assert.ok(existsSync(join(root, path)), `.cursor-plugin/plugin.json: ${path} exists`);
 }
 
 const readme = read("README.md");
-const links = [...readme.matchAll(/\]\(([^)\s]+)\)|(?:href|src|srcset)="([^"]+)"/g)].map((match) => match[1] ?? match[2]);
-for (const link of links.filter((value) => !/^(?:https?:|mailto:|#)/.test(value))) {
-  assert.ok(existsSync(join(root, link)), `README.md: ${link} exists`);
+const links = [...readme.matchAll(/\]\(([^)\s#?]+)|(?:href|src|srcset)="([^"#?]+)/g)]
+  .map((match) => match[1] ?? match[2]).filter((link) => !/^[a-z]+:/i.test(link));
+for (const link of links) assert.ok(existsSync(join(root, link)), `README.md: ${link} exists`);
+
+const commands = [...readme.matchAll(/^\w+ mcp add .*?(\S+:\/\/\S+)$/gm)];
+const snippets = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map(([, block]) => JSON.parse(block));
+for (const [command, url] of commands) assert.equal(url, endpoint, `README.md: ${command}`);
+for (const { mcpServers } of snippets) {
+  assert.equal(mcpServers?.["tokensto-cash"]?.url, endpoint, "README.md: each JSON snippet points at the endpoint");
 }
-for (const [url] of readme.matchAll(/https:\/\/tokensto\.cash\/mcp[\w/.-]*/g)) {
-  assert.equal(url, endpoint, `README.md: ${url} is the endpoint`);
-}
-for (const [, block] of readme.matchAll(/```json\n([\s\S]*?)```/g)) JSON.parse(block);
 
 const skill = "skills/sell-unused-tokens";
 const cli = (...args) => spawnSync(process.execPath, [join(root, skill, "scripts/tokenstocash.mjs"), ...args], { encoding: "utf8" });
@@ -44,4 +46,4 @@ for (const [, command] of read(`${skill}/SKILL.md`).matchAll(/node "\$CLI" ([a-z
   assert.ok(new RegExp(`^ {2}${command}\\b`, "m").test(help.stdout), `the CLI has the ${command} command that SKILL.md uses`);
 }
 
-console.log(`ok: 4 manifests, ${links.length} README links and images, seller CLI ${version}`);
+console.log(`ok: 4 manifests, ${links.length} local README links, ${commands.length + snippets.length} install steps, seller CLI ${version}`);
