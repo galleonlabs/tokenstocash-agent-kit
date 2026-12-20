@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
-const VERSION = "2.2.1";
+const VERSION = "2.2.2";
 const DEFAULT_ORIGIN = "https://tokensto.cash";
 const CONFIG_PATH = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "tokenstocash", "session.json");
 
@@ -401,7 +401,13 @@ async function main() {
   throw new CliError(`Unknown command '${command}'. Run with --help.`, 2);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Installers symlink skill folders, so compare real paths.
+function isMain() {
+  try { return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); }
+  catch { return false; }
+}
+
+if (isMain()) {
   main().catch((error) => {
     writeStderr(`${error instanceof Error ? error.message : "Unexpected error"}\n`);
     process.exitCode = error?.exitCode || 1;
