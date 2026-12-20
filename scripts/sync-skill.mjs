@@ -2,7 +2,7 @@
 // Anything else in that folder is deleted.
 // Usage: node scripts/sync-skill.mjs [--check]
 //   --check  change nothing; exit 1 when this checkout differs from the live bundle
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -42,12 +42,15 @@ const entries = await readdir(folder, { recursive: true, withFileTypes: true }).
 const local = new Map(entries.filter((entry) => !entry.isDirectory())
   .map((entry) => [relative(folder, join(entry.parentPath, entry.name)).split(sep).join("/"), entry]));
 
+const cli = "scripts/tokenstocash.mjs";
 const removed = [...local.keys()].filter((file) => !published.has(file));
 const changed = [];
 for (const [file, bytes] of published) {
   // A symbolic link counts as a difference even when it points at the same bytes.
   const same = local.get(file)?.isFile() && (await readFile(join(folder, file))).equals(bytes);
-  if (!same) changed.push(file);
+  if (!same || (file === cli && process.platform !== "win32" && !((await stat(join(folder, file))).mode & 0o100))) {
+    changed.push(file);
+  }
 }
 
 if (!changed.length && !removed.length) {
@@ -61,7 +64,7 @@ if (!changed.length && !removed.length) {
   await rm(folder, { recursive: true, force: true });
   for (const [file, bytes] of published) {
     await mkdir(dirname(join(folder, file)), { recursive: true });
-    await writeFile(join(folder, file), bytes);
+    await writeFile(join(folder, file), bytes, { mode: file === cli ? 0o755 : 0o644 });
   }
   for (const file of changed) console.log(`updated ${file}`);
   for (const file of removed) console.log(`removed ${file}`);

@@ -4,7 +4,7 @@ description: List unused LLM provider capacity on tokensto.cash with its secret-
 license: MIT
 metadata:
   author: tokensto.cash
-  version: "2.2.1"
+  version: "2.2.2"
   homepage: https://tokensto.cash/skills/sell-unused-tokens
 ---
 
