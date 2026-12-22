@@ -96,4 +96,4 @@ Issues and pull requests for the manifests, install steps and docs are welcome. 
 
 ## Operator and support
 
-Operator: Galleon Labs Ltd. Support: gm@galleonlabs.io. Site: [tokensto.cash](https://tokensto.cash/?utm_source=github-agent-kit&utm_medium=repo&utm_campaign=agent-directories)
+Operator: Galleon Labs, the trading name of Andrew Wilkinson. Support: gm@galleonlabs.io. Site: [tokensto.cash](https://tokensto.cash/?utm_source=github-agent-kit&utm_medium=repo&utm_campaign=agent-directories)
