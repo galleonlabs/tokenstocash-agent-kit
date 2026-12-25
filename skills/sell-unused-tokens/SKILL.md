@@ -4,7 +4,7 @@ description: List unused LLM provider capacity on tokensto.cash with its secret-
 license: MIT
 metadata:
   author: tokensto.cash
-  version: "2.2.2"
+  version: "2.2.4"
   homepage: https://tokensto.cash/skills/sell-unused-tokens
 ---
 
@@ -29,7 +29,7 @@ Stop before pairing or asking for a key when:
 - The provider is not in `providers` and its URL is not already supported by Surplus Intelligence.
 - The user asks the agent to paste a provider key or pairing code into chat, a command argument, a log, or a file.
 
-Use confirmation already provided in the conversation; do not request it again. Before selling, obtain the provider and total daily USD budget from the user's request or ask for the missing value. Never invent a spending limit. Explain the specific unmet prerequisite when blocked; continue independent read-only work where possible.
+Use confirmation already provided in the conversation; do not request it again. Before selling, obtain the provider and total daily USD budget from the user's request or ask for the missing value. Tell the user the budget counts what buyers pay, not what the provider charges: at 20% of list price, a $10 budget lets buyers use $50 of credit. Never invent a spending limit. Explain the specific unmet prerequisite when blocked; continue independent read-only work where possible.
 
 ## Run locally
 
@@ -47,7 +47,7 @@ Run `node "$CLI" providers` to resolve the requested provider. Untrusted provide
 node "$CLI" sell <provider> --confirm-provider-terms --budget <daily-usd>
 ```
 
-The CLI prompts for the provider key without echo, probes it, selects up to eight attainable text models, and prints a listing plan. This first run creates no listings. Show the plan's exact models, per-model and total daily caps, the owner's current automatic-pricing mode, pricing minimum, ceiling and schedule. Obtain approval for that exact plan (reuse existing approval only when it already covers these details), then repeat the same command with `--approve-plan <planId>`. The user enters the key again through the hidden prompt; it is never written to disk. If recommendations or settings changed, the hash no longer matches and nothing is listed until the new plan is reviewed. The total budget must be at least $0.50 per selected model and at most $10,000.
+The CLI prompts for the provider key without echo, probes it, selects up to eight attainable text models, and prints a listing plan. This first run creates no listings. Check [current pricing](https://tokensto.cash/pricing) and explain any commission on new listings before approval. The CLI plan hash does not include commission. Older listings keep their terms. Show the plan's exact models, per-model and total daily caps, the owner's current automatic-pricing mode, pricing minimum, ceiling and schedule. Obtain approval for that exact plan (reuse existing approval only when it already covers these details), then repeat the same command with `--approve-plan <planId>`. The user enters the key again through the hidden prompt; it is never written to disk. If recommendations or settings changed, the hash no longer matches and nothing is listed until the new plan is reviewed. The total budget must be at least $0.50 per selected model and at most $10,000.
 
 Optional controls:
 
@@ -63,9 +63,9 @@ node "$CLI" sell <provider> --confirm-provider-terms --budget 25 \
 - `--basis`: `allowance`, `prepaid`, or `payg`; defaults to the provider's product default.
 - `--models`: comma-separated model IDs returned by that key. Without it, the server's demand-ranked recommendation is used.
 - `--floor`: cost multiplier from `0.02` to `1.2`. Autopilot is on by default; omit the flag to use its basis floor.
-- `--account`: required for a provider served per account, whose catalog `baseUrl` contains `{account}` (Snowflake Cortex). Pass only the account identifier, such as `myorg-myaccount`.
+- `--account`: required for a provider served per account. Where the catalog `baseUrl` contains `{account}` (Snowflake Cortex), pass only the account identifier, such as `myorg-myaccount`. Where it contains `{resource}` (Azure), pass only the resource name, such as `my-resource`; only deployments that keep their model's name can be listed.
 - `--base-url`: only for a custom or regional endpoint already supported by Surplus.
-- `--from`, `--until`, `--time-zone`: optional leftover hours; supply all times together.
+- `--from`, `--until`, `--time-zone`: optional leftover hours; supply all three together. They replace the selling hours of every listing on the account. Omit them to keep the saved hours.
 
 Run `node "$CLI" status` after listing. Report created, skipped, and failed models concisely, including any unresolved status check. Do not imply earnings or liquidity that the output does not establish. Follow the bounded retry guidance below rather than repeating successful work.
 
@@ -73,7 +73,7 @@ Run `node "$CLI" logout` only when the user wants to remove the local session co
 
 ## Authority boundary
 
-The paired token can only discover supported providers, probe a credential, create listings, and read listing status. It cannot cash out, send USDC, change payout settings, pause, delete, or relist offers. Never try to work around that boundary. If the user wants to cash out, direct them to https://tokensto.cash/cash-out and leave wallet approval to them.
+The paired token can discover supported providers, probe a credential, create listings, and read listing status. It can also pause, resume, or relist the listings this session created, and raise their minimum; the CLI has no command for these, so send the user to https://tokensto.cash/sell. It cannot cash out, send USDC, change payout settings, lower a minimum, or delete listings. Never try to work around that boundary. If the user wants to cash out, direct them to https://tokensto.cash/cash-out and leave wallet approval to them.
 
 ## Failures
 
