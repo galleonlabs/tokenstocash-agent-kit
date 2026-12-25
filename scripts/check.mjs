@@ -31,7 +31,8 @@ for (const link of links) assert.ok(existsSync(join(root, link)), `README.md: ${
 
 const commands = [...readme.matchAll(/^\w+ mcp add .*?(\S+:\/\/\S+)$/gm)];
 const snippets = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map(([, block]) => JSON.parse(block));
-assert.ok(commands.length && snippets.length, "README.md: install commands and JSON snippets found");
+assert.equal(commands.length, 2, "README.md: one install command each for Claude Code and Codex, ending in its URL");
+assert.equal(snippets.length, 2, "README.md: two JSON install snippets");
 for (const [command, url] of commands) assert.equal(url, endpoint, `README.md: ${command}`);
 for (const { mcpServers } of snippets) {
   assert.equal(mcpServers?.["tokensto-cash"]?.url, endpoint, "README.md: each JSON snippet points at the endpoint");
