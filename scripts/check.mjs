@@ -31,6 +31,8 @@ for (const link of links) assert.ok(existsSync(join(root, link)), `README.md: ${
 
 const commands = [...readme.matchAll(/^\w+ mcp add .*?(\S+:\/\/\S+)$/gm)];
 const snippets = [...readme.matchAll(/```json\n([\s\S]*?)```/g)].map(([, block]) => JSON.parse(block));
+assert.equal(commands.length, 2, "README.md: one install command each for Claude Code and Codex, ending in its URL");
+assert.equal(snippets.length, 2, "README.md: two JSON install snippets");
 for (const [command, url] of commands) assert.equal(url, endpoint, `README.md: ${command}`);
 for (const { mcpServers } of snippets) {
   assert.equal(mcpServers?.["tokensto-cash"]?.url, endpoint, "README.md: each JSON snippet points at the endpoint");
@@ -42,7 +44,9 @@ const version = read(`${skill}/SKILL.md`).match(/^ {2}version: "([^"]+)"$/m)?.[1
 assert.equal(cli("--version").stdout.trim(), version, "the CLI reports the version in SKILL.md");
 const help = cli("--help");
 assert.equal(help.status, 0, "the CLI prints its help");
-for (const [, command] of read(`${skill}/SKILL.md`).matchAll(/node "\$CLI" ([a-z]+)/g)) {
+const used = [...read(`${skill}/SKILL.md`).matchAll(/node "\$CLI" ([a-z]+)/g)];
+assert.ok(used.length, "SKILL.md: CLI commands found");
+for (const [, command] of used) {
   assert.ok(new RegExp(`^ {2}${command}\\b`, "m").test(help.stdout), `the CLI has the ${command} command that SKILL.md uses`);
 }
 
