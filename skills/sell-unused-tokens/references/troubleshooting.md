@@ -29,9 +29,10 @@ Never echo a provider key, pairing code, or agent token while debugging.
 | What you see | What to do |
 |---|---|
 | 429 / `retryAfterSec` | The CLI waits and retries that model once. If it still fails, report it and stop retrying. |
-| `already_listed` | Treat the model as skipped. The agent token cannot delete or relist it. |
+| `already_listed` | Treat the model as skipped. The agent token cannot delete it. |
 | 502 / 503 / 504 | The CLI retries once. Keep successful rows and report the rest. |
 | `owner_policy_queue_full` | The settings queue is full, so the CLI stopped and marked the remaining models failed without sending them. Wait at least five minutes, then retry only the failed models if the user asks. |
+| `provider_no_credit` | The provider account behind the key has no credit. The CLI stopped at that model and marked the rest failed with `unsent: true` without sending them. Tell the user to add credit or raise the spend limit in the provider's billing console, then retry only the failed models. Do not retry before that. |
 | Mixed created and failed rows | Do not rerun the whole batch. Retry only a failed model if the user asks. |
 
 ## Status

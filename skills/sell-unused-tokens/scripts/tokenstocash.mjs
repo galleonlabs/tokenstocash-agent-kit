@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
-const VERSION = "2.2.2";
+const VERSION = "2.2.4";
 const DEFAULT_ORIGIN = "https://tokensto.cash";
 const CONFIG_PATH = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "tokenstocash", "session.json");
 
@@ -18,7 +18,7 @@ class CliError extends Error {
   }
 }
 
-class ApiError extends CliError {
+export class ApiError extends CliError {
   constructor(status, body, retryAfterSec) {
     super(body?.error || `Request failed (${status})`);
     this.status = status;
@@ -172,8 +172,15 @@ function logout() {
   output({ ok: true, removed: existed });
 }
 
-/** One DNS label, as the server's Snowflake account check accepts it. */
-const ACCOUNT_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+/**
+ * What `--account` fills in, for each placeholder a catalog address can carry,
+ * as the server's own checks accept it: one DNS label for a Snowflake account
+ * or an Azure resource.
+ */
+const ACCOUNT_KINDS = {
+  "{account}": { accepts: /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/, name: "account identifier", example: "myorg-myaccount", clean: (value) => value.replace(/_/g, "-") },
+  "{resource}": { accepts: /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])$/, name: "Azure resource name", example: "my-resource", clean: (value) => value },
+};
 
 function sameEndpoint(a, b) {
   try {
@@ -183,25 +190,33 @@ function sameEndpoint(a, b) {
   }
 }
 
+/** Selling hours belong to the whole account, so without these options nothing is sent and the saved ones stay. */
+export function hoursToSend(options) {
+  return options.from ? { sellFrom: options.from, sellUntil: options.until, timeZone: options["time-zone"] } : {};
+}
+
 /**
  * The endpoint `sell` will probe, resolved before the key prompt so that a
  * request the server is certain to refuse never asks for a secret: a provider
  * in a known outage, or a per-account template such as Snowflake's
- * `https://{account}.snowflakecomputing.com/...` with no account to fill it.
+ * `https://{account}.snowflakecomputing.com/...` or Azure's
+ * `https://{resource}.openai.azure.com/...` with nothing to fill it.
  */
 export function sellEndpoint(provider, options) {
   if (options.account && options["base-url"]) throw new CliError("Use --account or --base-url, not both.", 2);
   const template = provider.baseUrl || "";
   let baseUrl = options["base-url"];
-  if (!baseUrl && template.includes("{account}")) {
+  const placeholder = Object.keys(ACCOUNT_KINDS).find((name) => template.includes(name));
+  if (!baseUrl && placeholder) {
+    const { accepts, name, example, clean } = ACCOUNT_KINDS[placeholder];
     if (!options.account) {
-      throw new CliError(`${provider.label} is served per account. Pass --account <identifier>, such as myorg-myaccount.`, 2);
+      throw new CliError(`${provider.label} is served per account. Pass --account <${name}>, such as ${example}.`, 2);
     }
-    const label = options.account.trim().toLowerCase().replace(/_/g, "-");
-    if (!ACCOUNT_LABEL.test(label)) {
-      throw new CliError("--account takes only your account identifier, such as myorg-myaccount: letters, numbers and hyphens, without the domain.", 2);
+    const label = clean(options.account.trim().toLowerCase());
+    if (!accepts.test(label)) {
+      throw new CliError(`--account takes only your ${name}, such as ${example}: letters, numbers and hyphens, without the address around it.`, 2);
     }
-    baseUrl = template.replace("{account}", label);
+    baseUrl = template.replace(placeholder, label);
   } else if (options.account) {
     throw new CliError(`${provider.label} does not take --account.`, 2);
   }
@@ -216,29 +231,76 @@ export function sellEndpoint(provider, options) {
   return baseUrl;
 }
 
-/** A full settings queue refuses every remaining model the same way; see the app's `stopsListingBatch`. */
-export function stopsListingBatch(error) {
-  return error?.code === "owner_policy_queue_full";
+const NO_CREDIT_CODE = "provider_no_credit";
+
+/**
+ * A full settings queue, or a key whose account has no credit, refuses every
+ * remaining model the same way; see the app's `stopsListingBatch`.
+ */
+export function stopsListingBatch(answer) {
+  return answer?.code === "owner_policy_queue_full" || answer?.code === NO_CREDIT_CODE;
 }
 
-async function postListing(session, body) {
-  const post = () => api("/api/offers", { method: "POST", body: JSON.stringify(body) }, session);
+async function postListing(post, model, pause) {
   let result;
   try {
-    result = await post();
+    result = await post(model);
   } catch (error) {
     if (!(error instanceof ApiError) || stopsListingBatch(error)) throw error;
-    if (error.status === 429) await wait(error.retryAfterSec || 15);
+    if (error.status === 429) await pause(error.retryAfterSec || 15);
     else if (![502, 503, 504].includes(error.status)) throw error;
-    result = await post();
+    result = await post(model);
   }
-  const failure = result.failed?.find((row) => row.model === body.models[0]);
-  const retryAfterSec = failure && (result.retryAfterSec || failure.retryAfterSec);
+  const failure = result.failed?.find((row) => row.model === model);
+  // A key without credit fails the same way on a retry, so it earns none.
+  const retryAfterSec = failure && !stopsListingBatch(failure) && (result.retryAfterSec || failure.retryAfterSec);
   if (retryAfterSec) {
-    await wait(retryAfterSec);
-    result = await post();
+    await pause(retryAfterSec);
+    result = await post(model);
   }
   return result;
+}
+
+/**
+ * Lists one model per request. A batch-stopping answer, thrown or inside a 200
+ * body's `failed[]`, ends the loop: the remaining models are reported as failed
+ * without being sent. After `provider_no_credit` those rows carry `unsent: true`
+ * and `notice` holds the billing advice once, as the app's rows do.
+ */
+export async function listModels(requested, post, { pause = wait, log = () => {} } = {}) {
+  const created = [];
+  const skipped = [];
+  const failed = [];
+  let notice = null;
+  for (const [index, model] of requested.entries()) {
+    log(`[${index + 1}/${requested.length}] ${model}\n`);
+    let stop;
+    try {
+      const result = await postListing(post, model, pause);
+      created.push(...(result.created || []));
+      skipped.push(...(result.skipped || []));
+      for (const row of result.failed || []) {
+        failed.push(row);
+        if (stopsListingBatch(row)) stop = { error: row.error || "Listing failed", code: row.code };
+      }
+    } catch (error) {
+      const failure = { error: error instanceof Error ? error.message : "Listing failed", ...(error?.code ? { code: error.code } : {}) };
+      failed.push({ model, ...failure });
+      if (stopsListingBatch(error)) stop = failure;
+    }
+    if (!stop) continue;
+    const rest = requested.slice(index + 1);
+    if (stop.code === NO_CREDIT_CODE) {
+      // The cause is on the row that was sent; the rest only say they were held back.
+      for (const unsent of rest) failed.push({ model: unsent, error: "Not sent: the key has no credit.", code: stop.code, unsent: true });
+      notice = `The provider account behind this key has no credit, so the batch stopped${rest.length ? ` and ${rest.length} remaining model${rest.length === 1 ? " was" : "s were"} not sent` : ""}. Add credit or raise the spend limit in the provider's billing console, then run sell again for the failed models.\n`;
+    } else {
+      // Report the rest without sending them; the queue drains on its own clock.
+      for (const unsent of rest) failed.push({ model: unsent, ...stop });
+    }
+    break;
+  }
+  return { created, skipped, failed, notice };
 }
 
 async function sell(argv) {
@@ -311,7 +373,7 @@ async function sell(argv) {
     costBasis: basis,
     dailyBudgetUsd: budget,
     pricing: { mode: catalog.autoPriceEnabled ? "automatic" : "automatic pricing disabled", minimumMultiplier: minimum, ceilingMultiplier: policy.ceiling },
-    schedule: options.from ? { from: options.from, until: options.until, timeZone: options["time-zone"] || null } : "all day",
+    schedule: options.from ? { from: options.from, until: options.until, timeZone: options["time-zone"] || null } : "saved selling hours, or all day if none are set",
     listings: requested.map((model) => ({ model, dailyCapUsd: capDailyUsd })),
   };
   const planId = listingPlanId(plan);
@@ -323,13 +385,11 @@ async function sell(argv) {
   if (options["approve-plan"] !== planId) {
     throw new CliError("The plan changed. No listings created. Review the new plan and use its planId to approve it.", 2);
   }
-  const created = [];
-  const skipped = [];
-  const failed = [];
-  for (const [index, model] of requested.entries()) {
-    writeStderr(`[${index + 1}/${requested.length}] ${model}\n`);
-    try {
-      const result = await postListing(session, {
+  const { created, skipped, failed, notice } = await listModels(
+    requested,
+    (model) => api("/api/offers", {
+      method: "POST",
+      body: JSON.stringify({
         providerId: provider.id,
         baseUrl,
         apiKey,
@@ -338,23 +398,12 @@ async function sell(argv) {
         costBasis: basis,
         ...(floor == null ? {} : { floorMultiplier: floor }),
         capDailyUsd,
-        sellFrom: options.from || null,
-        sellUntil: options.until || null,
-        timeZone: options["time-zone"] || null,
-      });
-      created.push(...(result.created || []));
-      skipped.push(...(result.skipped || []));
-      failed.push(...(result.failed || []));
-    } catch (error) {
-      const failure = { error: error instanceof Error ? error.message : "Listing failed", ...(error?.code ? { code: error.code } : {}) };
-      failed.push({ model, ...failure });
-      if (stopsListingBatch(error)) {
-        // Report the rest without sending them; the queue drains on its own clock.
-        for (const unsent of requested.slice(index + 1)) failed.push({ model: unsent, ...failure });
-        break;
-      }
-    }
-  }
+        ...hoursToSend(options),
+      }),
+    }, session),
+    { log: writeStderr },
+  );
+  if (notice) writeStderr(notice);
   output({
     ok: failed.length === 0,
     stage: "result",
