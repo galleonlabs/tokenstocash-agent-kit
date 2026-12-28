@@ -26,7 +26,7 @@ Stop before pairing or asking for a key when:
 
 - The user has not confirmed their provider terms allow resale, sharing, brokering, or monetization of unused capacity.
 - The request is to bypass provider limits, billing controls, fraud checks, rate limits, or terms.
-- The provider is not in `providers` and its URL is not already supported by Surplus Intelligence.
+- The provider is not in `providers` and its URL is not already supported by the marketplace.
 - The user asks the agent to paste a provider key or pairing code into chat, a command argument, a log, or a file.
 
 Use confirmation already provided in the conversation; do not request it again. Before selling, obtain the provider and total daily USD budget from the user's request or ask for the missing value. Tell the user the budget counts what buyers pay, not what the provider charges: at 20% of list price, a $10 budget lets buyers use $50 of credit. Never invent a spending limit. Explain the specific unmet prerequisite when blocked; continue independent read-only work where possible.
@@ -64,7 +64,7 @@ node "$CLI" sell <provider> --confirm-provider-terms --budget 25 \
 - `--models`: comma-separated model IDs returned by that key. Without it, the server's demand-ranked recommendation is used.
 - `--floor`: cost multiplier from `0.02` to `1.2`. Autopilot is on by default; omit the flag to use its basis floor.
 - `--account`: required for a provider served per account. Where the catalog `baseUrl` contains `{account}` (Snowflake Cortex), pass only the account identifier, such as `myorg-myaccount`. Where it contains `{resource}` (Azure), pass only the resource name, such as `my-resource`; only deployments that keep their model's name can be listed.
-- `--base-url`: only for a custom or regional endpoint already supported by Surplus.
+- `--base-url`: only for a custom or regional endpoint already supported by the marketplace.
 - `--from`, `--until`, `--time-zone`: optional leftover hours; supply all three together. They replace the selling hours of every listing on the account. Omit them to keep the saved hours.
 
 Run `node "$CLI" status` after listing. Report created, skipped, and failed models concisely, including any unresolved status check. Do not imply earnings or liquidity that the output does not establish. Follow the bounded retry guidance below rather than repeating successful work.

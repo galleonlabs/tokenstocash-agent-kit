@@ -19,9 +19,9 @@ Never echo a provider key, pairing code, or agent token while debugging.
 | Provider terms confirmation required | Stop until the user reviews their provider terms. Then rerun with `--confirm-provider-terms`. |
 | Provider is unavailable until a date | The CLI stopped before asking for a key. Offer the named alternative provider; do not retry this one before that date. |
 | Provider is served per account | Ask the user for their account identifier and rerun with `--account <identifier>`. Do not guess it. |
-| 504 / Surplus took too long | Retry the `sell` command once. If it repeats, stop and report the timeout. |
+| 504 / the marketplace took too long | Retry the `sell` command once. If it repeats, stop and report the timeout. |
 | Host rejected the key (401/403) | Stop. The key is inactive, truncated, or from the wrong account. Do not guess. |
-| Surplus does not support the host | The key was not checked. Use a catalog provider or an already-supported custom URL. |
+| The marketplace does not support the host | The key was not checked. Use a catalog provider or an already-supported custom URL. |
 | No attainable text models recommended | Review demand with the user or name discovered models explicitly with `--models`. Do not invent IDs. |
 
 ## Listing
@@ -41,7 +41,7 @@ Never echo a provider key, pairing code, or agent token while debugging.
 |---|---|---|
 | live | Healthy and on the book | None |
 | cooling | Temporary quiet | None |
-| backing off | Surplus marked it unhealthy | Wait; use the browser to replace a revoked or exhausted key. |
+| backing off | The marketplace marked it unhealthy | Wait; use the browser to replace a revoked or exhausted key. |
 | paused | Daily cap reached or leftover hours are off | Wait or use the browser dashboard. |
 | syncing | House book has not settled | Check `status` later. |
 

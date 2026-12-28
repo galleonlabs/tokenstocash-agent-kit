@@ -221,7 +221,7 @@ export function sellEndpoint(provider, options) {
     throw new CliError(`${provider.label} does not take --account.`, 2);
   }
   baseUrl ||= template;
-  if (!baseUrl) throw new CliError("This provider requires --base-url with a Surplus-supported HTTPS endpoint.", 2);
+  if (!baseUrl) throw new CliError("This provider requires --base-url with a supported HTTPS endpoint.", 2);
   if (/[{}]/.test(baseUrl)) throw new CliError(`${provider.label} needs --base-url with your own endpoint.`, 2);
   const outage = provider.outage;
   if (outage && sameEndpoint(baseUrl, template)) {
