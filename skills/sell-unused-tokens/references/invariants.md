@@ -10,13 +10,13 @@ That token works for the provider catalog, routed-provider hosts, credential pro
 
 ## Provider credentials
 
-The CLI reads pairing codes and provider keys through a hidden terminal prompt. It does not accept them as command arguments. A provider key transits the tokensto.cash route in memory and is sent to Surplus, which stores it encrypted per listing. If Surplus cannot check the key, tokensto.cash may ask the provider that issued it. tokensto.cash does not persist the provider key.
+The CLI reads pairing codes and provider keys through a hidden terminal prompt. It does not accept them as command arguments. A provider key is stored encrypted, used only to serve buyers, and deleted once no listing uses it. If the marketplace cannot check the key, tokensto.cash may ask the provider that issued it. The key is not exposed to buyers.
 
 ## House seller
 
-tokensto.cash holds one Surplus seller identity. Users never SIWE with Surplus and never see a seller key. The server chooses the signed-in wallet or an ownerless payout split for that wallet. Neither the CLI nor a request can choose a different recipient. A commission split fixes the seller and treasury shares at creation. A qualifying referrer receives part of the commission without reducing the seller's share.
+tokensto.cash operates one house seller account on the marketplace. Users never need another seller account or see a house seller key. The server chooses the signed-in wallet or an ownerless payout split for that wallet. Neither the CLI nor a request can choose a different recipient. A commission split fixes the seller and treasury shares at creation. A qualifying referrer receives part of the commission without reducing the seller's share.
 
-Untrusted upstreams only route to buyers who opted in. Trusted-only is Surplus's default for buyers.
+Untrusted upstreams only route to buyers who opted in. Trusted-only is the default for buyers.
 
 ## Pricing
 
@@ -26,7 +26,7 @@ The CLI posts one model per request. The server accepts 1-8. Its recommendation 
 
 ## Money
 
-Earnings accrue per request and Surplus batches Base USDC payouts. Accrued and in-flight earnings come from Surplus's per-recipient payout snapshot. Received earnings include direct payments from known Surplus relayers and verified releases of the seller's share from payout splits. A batch paid into a split can still be waiting for release. Only the wallet balance is available to spend. Other inbound transfers do not count as earnings.
+Earnings accrue per request and payouts arrive in Base USDC batches. Accrued and in-flight earnings come from the payout snapshot. Received earnings include direct payouts and verified releases of the seller's share from payout splits. A batch paid into a split can still be waiting for release. Only the wallet balance is available to spend. Other inbound transfers do not count as earnings.
 
 Cash-out remains a separate browser workflow. The agent token has no authority to create an order, transfer USDC, or approve a wallet action.
 
