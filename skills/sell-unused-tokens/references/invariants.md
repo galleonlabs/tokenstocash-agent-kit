@@ -1,43 +1,33 @@
-# tokensto.cash invariants
+# How keys, access, prices and payouts work
 
-Read only when the user asks how credentials, listing, pricing, or payouts work.
+Read this only when the user asks.
 
-## Agent access
+## Keys
 
-Browser sign-in creates an encrypted one-time pairing code that expires after 10 minutes. Exchange records only a SHA-256 code digest and timestamps so a code cannot be reused. The returned opaque listing token expires after eight hours and embeds the bound user and payout wallet under AES-256-GCM.
+The CLI takes the name of the variable or file that holds a key, reads it when it needs it, and sends it to tokensto.cash over HTTPS. It does not print a key or save it. A plan file keeps a short fingerprint, so a key that was swapped is noticed.
 
-That token works for the provider catalog, routed-provider hosts, credential probe, and offer create/read. For listings the same session created, it can also pause, resume, relist, and raise the minimum. A listing request that sets selling hours changes them for the whole account. Cash-out, sends, other settings, lowering a minimum, and delete still require a normal Privy browser session. The local session file is mode `0600`; `logout` deletes it.
+tokensto.cash stores a listed key encrypted, uses it only to serve buyers, and deletes it once no listing uses it. If the marketplace cannot check a key, we may ask the provider that issued it. Buyers never see a key.
 
-## Provider credentials
+## Access
 
-The CLI reads pairing codes and provider keys through a hidden terminal prompt. It does not accept them as command arguments. A provider key is stored encrypted, used only to serve buyers, and deleted once no listing uses it. If the marketplace cannot check the key, tokensto.cash may ask the provider that issued it. The key is not exposed to buyers.
+`connect` makes a secret on this computer and puts only its fingerprint in the link. The owner signs in and approves the link; the CLI then collects a session with the secret. It is saved in `~/.config/tokenstocash/session.json`, readable only by this user.
 
-## House seller
+The session can check keys, create listings, read listings and earnings, and pause, resume, relist or raise the minimum of listings that agents made for this owner. It cannot touch listings the owner made, move money, cash out, delete a listing, lower a minimum or change where sales are paid. Selling hours sent with a listing apply to the whole account.
 
-tokensto.cash operates one house seller account on the marketplace. Users never need another seller account or see a house seller key. The server chooses the signed-in wallet or an ownerless payout split for that wallet. Neither the CLI nor a request can choose a different recipient. A commission split fixes the seller and treasury shares at creation. A qualifying referrer receives part of the commission without reducing the seller's share.
+It lasts 30 days. The owner can end it at https://tokensto.cash/agent, and `disconnect` ends it from here. Both stop every copy at the next request. Neither takes a listing off sale.
 
-Untrusted upstreams only route to buyers who opted in. Trusted-only is the default for buyers.
+The link holds no secret, but whoever approves it first is the one who gets paid. That is why the plan names the account and wallet.
 
-## Pricing
+An agent with its own wallet signs a message instead. That opens, or opens again, the account belonging to that wallet. Whoever holds the wallet can sign in to the site with it.
 
-Autopilot keeps each listing just under the cheapest healthy, trusted competitor it can beat, floored at the chosen cost basis. Dead offers at the top of the book do not count, nor does a competitor that buyers go past to pay someone dearer. A quote at or below the floor is ignored rather than chased.
+## Prices
 
-The CLI posts one model per request. The server accepts 1-8. Its recommendation includes only text models with demand that the chosen floor can plausibly win. This is a ranking signal, not an earnings forecast.
+A listing follows the market: just under the cheapest working, trusted seller it can beat, and never below its minimum. Sellers nobody buys from don't count. If the owner turned automatic pricing off, the plan says so.
+
+By default a plan takes the models buyers are paying for that the minimum can compete on. That is a ranking, not a forecast.
 
 ## Money
 
-Earnings accrue per request and payouts arrive in Base USDC batches. Accrued and in-flight earnings come from the payout snapshot. Received earnings include direct payouts and verified releases of the seller's share from payout splits. A batch paid into a split can still be waiting for release. Only the wallet balance is available to spend. Other inbound transfers do not count as earnings.
+Buyers pay per request. Payouts arrive in USDC on Base, to the wallet that approved the agent. Any commission is shown in the plan and split on-chain when a sale is paid. Neither the CLI nor a request can choose another recipient. Older listings keep the terms they were made on.
 
-Cash-out remains a separate browser workflow. The agent token has no authority to create an order, transfer USDC, or approve a wallet action.
-
-## Support
-
-gm@galleonlabs.io
-
-## Owner-controlled sessions
-
-Agent access is registered on the owner account. The owner can inspect active sessions and revoke one at https://tokensto.cash/agent. Revocation refuses future requests from every copy; it does not undo listings or interrupt a request already in progress. Local `logout` only deletes the local credential. Older unregistered sessions fail closed and need one new pairing. Up to 12 active sessions are permitted per account.
-
-The CLI first returns a plan without creating listings. `--approve-plan <planId>` creates only the exact plan whose non-secret hash was reviewed. A changed plan stops before listing.
-
-Revocable credentials are version 2. The CLI must be refreshed before pairing; older bundles cannot read the new session format. Older immutable deployments cannot accept v2 sessions or pairing codes.
+Cashing out to a bank happens on the site, signed by the owner.

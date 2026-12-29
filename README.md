@@ -14,7 +14,7 @@
 
 # tokensto.cash agent kit
 
-Ask about live prices from our upstream liquidity partners and possible returns for unused Claude, OpenAI, Gemini or OpenRouter API credit. The kit connects assistants to live market prices, upper-bound monthly estimates, listing requirements and a link to start listing. It also includes the seller skill, which guides agents through listing spare capacity with a local CLI. Cash out to your bank in the app at https://tokensto.cash/cash-out.
+Ask about live prices from our upstream liquidity partners and possible returns for unused Claude, OpenAI, Gemini or OpenRouter API credit. The kit connects assistants to live market prices, upper-bound monthly estimates, listing requirements and a link to start listing. It also includes the seller skill, which lets an agent sell spare usage for its owner. Cash out to your bank in the app at https://tokensto.cash/cash-out.
 
 ## MCP server
 
@@ -74,13 +74,29 @@ Add this to `.mcp.json` at the root of your workspace.
 }
 ```
 
-## Seller skill
+## Sell with your agent
+
+Paste this into Claude Code, Codex or Grok Build:
+
+```text
+Read https://tokensto.cash/skills/sell-unused-tokens/SKILL.md and use it to sell my unused AI usage.
+```
+
+Your agent finds provider keys on your computer by name and asks which are yours to sell. You press Connect on one link and agree to one plan. Buyers pay you in USDC, and only you can cash out.
+
+To keep the skill installed:
 
 ```sh
 npx skills add https://tokensto.cash
 ```
 
-The [sell-unused-tokens guide](https://tokensto.cash/skills/sell-unused-tokens) explains browser sign-in for pairing and how the local CLI prompts for a key.
+The CLI is one file with no dependencies. To run it on its own:
+
+```sh
+npx tokenstocash --help
+```
+
+It takes the name of the variable that holds a key, never the key. An agent with its own wallet can connect by signing a message, with nobody present. See the [agent guide](https://tokensto.cash/skills/sell-unused-tokens) and [how keys, access and payouts work](skills/sell-unused-tokens/references/invariants.md).
 
 ## Work on this repository
 
