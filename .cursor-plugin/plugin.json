@@ -1,7 +1,7 @@
 {
   "name": "tokensto-cash",
   "displayName": "tokensto.cash",
-  "description": "Live Surplus market prices and what spare Claude, OpenAI, Gemini or OpenRouter API credit could earn. Free, no sign-in.",
+  "description": "Live prices from our upstream liquidity partners, and what unused AI API credit could return.",
   "version": "1.0.3",
   "author": {
     "name": "tokensto.cash"
@@ -10,5 +10,5 @@
   "logo": "./logo-400.png",
   "skills": "./skills/",
   "mcpServers": "./mcp.json",
-  "keywords": ["ai-credits", "llm-api", "mcp", "surplus", "usdc"]
+  "keywords": ["ai-credits", "llm-api", "mcp", "usdc"]
 }
