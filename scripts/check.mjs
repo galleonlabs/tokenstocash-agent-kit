@@ -42,9 +42,11 @@ const skill = "skills/sell-unused-tokens";
 const cli = (...args) => spawnSync(process.execPath, [join(root, skill, "scripts/tokenstocash.mjs"), ...args], { encoding: "utf8" });
 const version = read(`${skill}/SKILL.md`).match(/^ {2}version: "([^"]+)"$/m)?.[1];
 assert.equal(cli("--version").stdout.trim(), version, "the CLI reports the version in SKILL.md");
+assert.equal(json("package.json").version, version, "package.json carries the CLI's version");
+assert.ok(existsSync(join(root, json("package.json").bin.tokenstocash)), "package.json: the command exists");
 const help = cli("--help");
 assert.equal(help.status, 0, "the CLI prints its help");
-const used = [...read(`${skill}/SKILL.md`).matchAll(/node "\$CLI" ([a-z]+)/g)];
+const used = [...read(`${skill}/SKILL.md`).matchAll(/\bttc ([a-z]+)/g)];
 assert.ok(used.length, "SKILL.md: CLI commands found");
 for (const [, command] of used) {
   assert.ok(new RegExp(`^ {2}${command}\\b`, "m").test(help.stdout), `the CLI has the ${command} command that SKILL.md uses`);
