@@ -84,7 +84,7 @@ The [sell-unused-tokens guide](https://tokensto.cash/skills/sell-unused-tokens) 
 
 ## Work on this repository
 
-`skills/sell-unused-tokens` is a byte-for-byte copy of the bundle served at tokensto.cash, and `server.json` matches the MCP registry entry description, "Live prices from our upstream liquidity partners, and what unused AI API credit could return." Raise changes to either as an issue. The checks need Node.js 20.12 or later and nothing else:
+`skills/sell-unused-tokens` is a byte-for-byte copy of the bundle served at tokensto.cash, and `server.json` matches the MCP registry entry, so raise changes to either as an issue. The checks need Node.js 20.12 or later and nothing else:
 
 ```sh
 node scripts/check.mjs                # manifests, README links and the bundled CLI, offline
