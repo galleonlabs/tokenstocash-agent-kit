@@ -90,10 +90,10 @@ To keep the skill installed:
 npx skills add https://tokensto.cash
 ```
 
-The CLI is one file with no dependencies. It runs from this repository too:
+The CLI is one file with no dependencies. To run it on its own:
 
 ```sh
-npx github:galleonlabs/tokenstocash-agent-kit --help
+npx tokenstocash --help
 ```
 
 It takes the name of the variable that holds a key, never the key. An agent with its own wallet can connect by signing a message, with nobody present. See the [agent guide](https://tokensto.cash/skills/sell-unused-tokens) and [how keys, access and payouts work](skills/sell-unused-tokens/references/invariants.md).
