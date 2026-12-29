@@ -1,80 +1,106 @@
 ---
 name: sell-unused-tokens
-description: List unused LLM provider capacity on tokensto.cash with its secret-safe local CLI when the user wants to earn USDC from paid inference requests and their provider terms permit that use. Provider credit balances are not transferred or withdrawn; cash-out remains manual.
+description: Sell the user's unused AI usage (spare or expiring Claude, OpenAI, Gemini, OpenRouter or other API credit) on tokensto.cash and get them paid in USDC. Finds provider keys by name, draws up a plan, and lists what the user agrees to. Also use it to check sales and earnings, or to pause and resume listings.
 license: MIT
 metadata:
   author: tokensto.cash
-  version: "2.2.4"
+  version: "3.0.1"
   homepage: https://tokensto.cash/skills/sell-unused-tokens
 ---
 
-# Sell unused tokens
+# Sell unused AI usage
 
-List unused provider capacity through tokensto.cash without putting a provider key in chat, shell history, or browser automation. The bundled CLI accepts sensitive values only through hidden terminal prompts.
+Buyers pay to send requests through a provider key with credit to spare. You find the keys, the user agrees to a plan, and the CLI lists it. The user is paid in USDC on Base, to their own wallet.
 
-Listings sell inference usage where the provider permits it. Proceeds depend on paid requests and their price; creating a listing does not transfer or withdraw a provider credit balance or guarantee earnings. The CLI provider catalogue can be broader than the automatic key signatures supported by the browser setup; resolve the actual provider with `providers` before asking for a key.
+The user does two things: press Connect on one link, and say yes to one plan. Do everything else yourself.
 
-Requires Node.js 20+, a macOS or Linux terminal, and network access to https://tokensto.cash. Browser sign-in is used only to create a one-time pairing code.
+## Get the CLI
 
-## Completion
-
-Done when the CLI reports a created or already-listed result for every requested model and `status` shows the listings. Mixed results are partial completion: preserve successful rows and report unresolved models. Cash-out is a separate manual action and is never part of the agent session.
-
-## Stop conditions
-
-Stop before pairing or asking for a key when:
-
-- The user has not confirmed their provider terms allow resale, sharing, brokering, or monetization of unused capacity.
-- The request is to bypass provider limits, billing controls, fraud checks, rate limits, or terms.
-- The provider is not in `providers` and its URL is not already supported by the marketplace.
-- The user asks the agent to paste a provider key or pairing code into chat, a command argument, a log, or a file.
-
-Use confirmation already provided in the conversation; do not request it again. Before selling, obtain the provider and total daily USD budget from the user's request or ask for the missing value. Tell the user the budget counts what buyers pay, not what the provider charges: at 20% of list price, a $10 budget lets buyers use $50 of credit. Never invent a spending limit. Explain the specific unmet prerequisite when blocked; continue independent read-only work where possible.
-
-## Run locally
-
-Set `CLI` to the absolute path of this installed skill's script. Do not copy the script elsewhere.
+One file, no dependencies, Node.js 20 or later. If `scripts/tokenstocash.mjs` is beside this file, use it. Otherwise:
 
 ```bash
-CLI="<installed-skill-directory>/scripts/tokenstocash.mjs"
+mkdir -p ~/.config/tokenstocash
+curl -fsSL https://tokensto.cash/cli.mjs -o ~/.config/tokenstocash/cli.mjs
 ```
 
-Run `node "$CLI" status` to check for a usable session. If unpaired or expired, run `node "$CLI" login` in the user's terminal and have them create a pairing code at https://tokensto.cash/agent in their normal browser. They enter it directly into the hidden prompt, never chat. The listing-only session expires after eight hours and is stored at `~/.config/tokenstocash/session.json` with mode `0600`. If direct user terminal input is unavailable, stop at this handoff; do not collect secrets through another channel.
+Below, `ttc` stands for `node <that file>`. It needs network access to tokensto.cash; if your shell is sandboxed, ask for it. Give `plan` and `approve` up to five minutes. Every command takes `--json`.
 
-Run `node "$CLI" providers` to resolve the requested provider. Untrusted providers reach only opted-in buyers; report this when `trusted` is false. A row with `outage` is unavailable until that date; offer its `alternativeId` when present, otherwise another provider, instead of asking for a key. With terms confirmation and budget established, run:
+If you have no shell, send the user to https://tokensto.cash/start instead. They paste one key there and need nothing from you.
+
+## Sell
+
+**1. Find keys.** `ttc scan` lists provider keys in the environment and in this folder's `.env` files by name. It sends nothing and never shows a value. Look in another file with `--file PATH`.
+
+**2. Connect.** `ttc connect` prints a link and a short code. The link works for an hour.
+
+**3. Ask once.** Send the user one message with:
+- what you found, and the question: which of these are theirs to sell, and does each provider allow it? An employer's key is not theirs.
+- whether the credit is already paid for: prepaid without automatic top-up, or included in a plan. A key billed after use can cost them more than it earns, so leave it out or use `--basis payg`.
+- whether they want a daily limit for each key. Without one, buyers can spend up to $10,000 a day on it.
+- the link and the code. They sign in and press Connect.
+
+Skip anything they have already told you. Don't wait to hear that they pressed Connect: the next command waits for it.
+
+**4. Plan.** Name each key by where it is, never by its value:
 
 ```bash
-node "$CLI" sell <provider> --confirm-provider-terms --budget <daily-usd>
+ttc plan --confirm-provider-terms --daily 25 --key env:OPENROUTER_API_KEY --key file:.env#ANTHROPIC_API_KEY
 ```
 
-The CLI prompts for the provider key without echo, probes it, selects up to eight attainable text models, and prints a listing plan. This first run creates no listings. Check [current pricing](https://tokensto.cash/pricing) and explain any commission on new listings before approval. The CLI plan hash does not include commission. Older listings keep their terms. Show the plan's exact models, per-model and total daily caps, the owner's current automatic-pricing mode, pricing minimum, ceiling and schedule. Obtain approval for that exact plan (reuse existing approval only when it already covers these details), then repeat the same command with `--approve-plan <planId>`. The user enters the key again through the hidden prompt; it is never written to disk. If recommendations or settings changed, the hash no longer matches and nothing is listed until the new plan is reviewed. The total budget must be at least $0.50 per selected model and at most $10,000.
+Put `--daily` before the first `--key` to cover every key. `--all` takes everything `scan` found; use it only if the user said all. This checks each key and lists nothing. Pass `--confirm-provider-terms` only after the user has confirmed step 3.
 
-Optional controls:
+**5. Show the plan and get a yes.** Show the models, daily limits, how much credit they can use, the minimum price, what the user keeps, anything left out, and **the account and wallet that will be paid**. Ask them to check that it is theirs: whoever pressed Connect on the link first is the one who gets paid. If it is not theirs, run `ttc disconnect` and start again from step 2. What all sellers were paid is the size of the market, not what this user will earn. Earlier general approval does not count: they agree to this plan.
+
+**6. List.** `ttc approve <plan id>` lists exactly that plan. If it is cut off, run it again and it carries on. If a key or the terms have changed, it lists nothing and tells you to plan again.
+
+Tell the user what is on sale and what isn't, and why. Say that listings earn only when buyers use them. Never predict earnings.
+
+If a command exits with code 3, the user has not pressed Connect yet. Show them the link again.
+
+## Keys
+
+- Never print, open, copy or ask for a key. If the user pastes one into the chat, don't use it: tell them to treat it as exposed and make a new one.
+- No key on this computer? Send the user to https://tokensto.cash/start to paste it themselves. `ttc status` shows the result.
+- Keep a key in a password manager? Run `plan` and `approve` with the variable set for that command only.
+- A Claude or ChatGPT subscription sign-in is not an API key and can't be sold. The monthly API credit that comes with some plans can, once the user has claimed it and made an API key. Send them the guide for theirs: https://tokensto.cash/for/claude-max-api-credits, https://tokensto.cash/for/chatgpt-pro-api-credits or https://tokensto.cash/for/google-ai-pro-ultra-api-credits.
+
+## Plan options
+
+Options after a `--key` apply to that key. Before any key, they apply to all.
+
+| Option | What it does |
+|---|---|
+| `--daily 25` | Most buyers can spend on the key in a day, in USD. Default $10,000. |
+| `--minimum 10%` | Never sell below this share of list price. |
+| `--models a,b` | Choose the models. By default it takes up to eight that buyers are paying for. |
+| `--basis payg` | For a key billed after use: never sell below what the provider charges. Buyers seldom pay that much, so say it may not sell. |
+| `--provider mistral` | Say who issued a key whose name and shape don't. `ttc providers` lists them. |
+| `--account my-resource` | Azure resource or Snowflake account. |
+| `--from 23:00 --until 08:00 --time-zone Europe/London` | Selling hours. These apply to every listing on the account. |
+
+The daily limit counts what buyers pay. The provider meters the same usage at list price: at 20% of list, a $10 limit lets buyers use $50 of credit. The plan prints the most it can use.
+
+## Afterwards
+
+- `ttc status`: what is on sale, sales in the last 24 hours, and what has been paid. Use it for "how much have I made?".
+- `ttc pause <model>` and `ttc resume <model>`, or `all`. This works on what agents listed for them. The user manages the listings they made themselves at https://tokensto.cash/sell.
+- If `status` shows an invite link, tell the user once: they earn from the sales of anyone they invite.
+
+You stay connected for 30 days, or until you run `ttc disconnect`. You cannot move money, cash out, remove a listing or change where sales are paid; don't look for a way around that. The user cashes out at https://tokensto.cash/cash-out and can disconnect you at https://tokensto.cash/agent.
+
+## If you have your own wallet
+
+An agent that runs on its own can connect without a person. Sales are paid to the wallet that signs.
 
 ```bash
-node "$CLI" sell <provider> --confirm-provider-terms --budget 25 \
-  --basis prepaid --models model-a,model-b --floor 0.10
-
-node "$CLI" sell <provider> --confirm-provider-terms --budget 25 \
-  --from 23:00 --until 08:00 --time-zone Europe/London
+ttc connect --wallet 0xYourAddress      # prints a message to sign
+ttc connect --signature 0xSignature     # sign it exactly (personal_sign), then this
 ```
 
-- `--approve-plan`: exact SHA-256 `planId` returned by the first run. Without it, `sell` only prepares the plan. The hash contains no provider key.
-- `--basis`: `allowance`, `prepaid`, or `payg`; defaults to the provider's product default.
-- `--models`: comma-separated model IDs returned by that key. Without it, the server's demand-ranked recommendation is used.
-- `--floor`: cost multiplier from `0.02` to `1.2`. Autopilot is on by default; omit the flag to use its basis floor.
-- `--account`: required for a provider served per account. Where the catalog `baseUrl` contains `{account}` (Snowflake Cortex), pass only the account identifier, such as `myorg-myaccount`. Where it contains `{resource}` (Azure), pass only the resource name, such as `my-resource`; only deployments that keep their model's name can be listed.
-- `--base-url`: only for a custom or regional endpoint already supported by the marketplace.
-- `--from`, `--until`, `--time-zone`: optional leftover hours; supply all three together. They replace the selling hours of every listing on the account. Omit them to keep the saved hours.
+Keep `~/.config/tokenstocash` between runs, or connect again with the same wallet: it is the same account, and you can still pause what you listed.
 
-Run `node "$CLI" status` after listing. Report created, skipped, and failed models concisely, including any unresolved status check. Do not imply earnings or liquidity that the output does not establish. Follow the bounded retry guidance below rather than repeating successful work.
+Sign with your own wallet tool. Never give this CLI a private key. Only sell capacity you are authorised to sell; with no user to ask, whoever gave you the key decides steps 3 and 5, and you follow their instructions for limits and prices.
 
-Run `node "$CLI" logout` only when the user wants to remove the local session copy. To invalidate every copy of the credential immediately for future requests, the owner opens https://tokensto.cash/agent and revokes the paired session. Sessions created before owner-visible controls were introduced require pairing once again; do not loop retries with the old token.
+## If something goes wrong
 
-## Authority boundary
-
-The paired token can discover supported providers, probe a credential, create listings, and read listing status. It can also pause, resume, or relist the listings this session created, and raise their minimum; the CLI has no command for these, so send the user to https://tokensto.cash/sell. It cannot cash out, send USDC, change payout settings, lower a minimum, or delete listings. Never try to work around that boundary. If the user wants to cash out, direct them to https://tokensto.cash/cash-out and leave wallet approval to them.
-
-## Failures
-
-Read `references/troubleshooting.md` for probe, listing, pairing, or status failures. Read `references/invariants.md` only when the user asks how credentials, pricing, or payouts work.
+Read `references/troubleshooting.md` (https://tokensto.cash/skills/sell-unused-tokens/references/troubleshooting.md). For how keys, prices and payouts work, read `references/invariants.md`. Support: gm@galleonlabs.io.

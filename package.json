@@ -1,0 +1,19 @@
+{
+  "name": "tokenstocash",
+  "version": "3.0.1",
+  "description": "Sell unused AI usage and get paid in USDC, from the command line or your agent.",
+  "type": "module",
+  "bin": {
+    "tokenstocash": "skills/sell-unused-tokens/scripts/tokenstocash.mjs"
+  },
+  "files": [
+    "skills"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": ["agent", "ai-credits", "llm", "usdc", "skill"],
+  "homepage": "https://tokensto.cash/skills/sell-unused-tokens",
+  "repository": "github:galleonlabs/tokenstocash-agent-kit",
+  "license": "MIT"
+}
