@@ -14,7 +14,7 @@
 
 # tokensto.cash agent kit
 
-Ask what spare Claude, OpenAI, Gemini or OpenRouter API credit could earn on the Surplus Intelligence market. The kit connects assistants to live market prices, upper-bound monthly estimates, listing requirements and a link to start listing. It also includes the seller skill, which lets an agent sell spare usage for its owner. Cash out to your bank in the app at https://tokensto.cash/cash-out.
+Ask about live prices from our upstream liquidity partners and possible returns for unused Claude, OpenAI, Gemini or OpenRouter API credit. The kit connects assistants to live market prices, upper-bound monthly estimates, listing requirements and a link to start listing. It also includes the seller skill, which lets an agent sell spare usage for its owner. Cash out to your bank in the app at https://tokensto.cash/cash-out.
 
 ## MCP server
 
@@ -25,7 +25,7 @@ Connect to https://tokensto.cash/mcp over Streamable HTTP. The endpoint is free 
 - `check_eligibility` shows which providers and plans can be listed, their funding requirements and setup guides.
 - `start_listing` returns the listing URL with the provider preselected.
 
-Market figures describe Surplus-wide activity, not tokensto.cash earnings. Estimates are upper bounds, the lower bound is $0, and nothing is guaranteed. Check your provider's terms before listing. See the [current market figures](https://tokensto.cash/market.md).
+Market figures describe activity across our upstream liquidity partners, not tokensto.cash returns. Estimates are upper bounds, the lower bound is $0, and nothing is guaranteed. Check your provider's terms before listing. See the [current market figures](https://tokensto.cash/market.md).
 
 ### Claude Code
 
