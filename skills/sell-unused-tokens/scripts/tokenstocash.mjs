@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 
-const VERSION = "3.0.1";
+const VERSION = "3.0.2";
+const DISCONNECT_NOTICE = "Disconnecting the agent later leaves existing listings live.";
 const DEFAULT_ORIGIN = "https://tokensto.cash";
 const CONFIG_DIR = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "tokenstocash");
 const DEFAULT_DAILY_USD = 10_000;
@@ -181,7 +182,7 @@ async function collect(link, { waitMs = CONNECT_WAIT_MS } = {}) {
 }
 
 const stillWaiting = (link) =>
-  new CliError(`Waiting for approval. The owner opens this link and presses Connect, then you run the same command again:\n${link.url}`, WAITING_EXIT_CODE);
+  new CliError(`Waiting for approval. ${DISCONNECT_NOTICE}\nThe owner opens this link and presses Connect, then you run the same command again:\n${link.url}`, WAITING_EXIT_CODE);
 
 /** The session every other command needs. A link the owner has just approved is collected here, so nobody runs `connect` twice. */
 async function requireSession() {
@@ -236,12 +237,16 @@ async function connect({ globals }) {
   url.searchParams.set("utm_source", "agent");
   link = { secret, url: url.toString(), createdAt: Date.now() };
   writeConfig("link.json", link);
+  if (globals.json) {
+    printJson({ connected: false, notice: DISCONNECT_NOTICE, url: link.url, code: linkCode(id) });
+  } else {
+    say(DISCONNECT_NOTICE);
+    say("Give the owner this link. They sign in and press Connect:");
+    say(link.url);
+    say(`\nThe page shows the code ${linkCode(id)}. It should match.`);
+    say("Then run the next command. It waits for them.");
+  }
   if (!globals["no-browser"]) openBrowser(link.url);
-  if (globals.json) return printJson({ connected: false, url: link.url, code: linkCode(id) });
-  say("Give the owner this link. They sign in and press Connect:");
-  say(link.url);
-  say(`\nThe page shows the code ${linkCode(id)}. It should match.`);
-  say("Then run the next command. It waits for them.");
 }
 
 /** For an agent with its own wallet and nobody to press a button. The wallet signs elsewhere; its private key never comes here. */
@@ -380,7 +385,7 @@ async function scan({ globals, files }) {
   const { found, unusable } = findKeys(files.length ? { files } : {});
   if (globals.json) return printJson({ found, unusable });
   if (found.length) {
-    say(`Found ${plural(found.length, "key")} that could be sold. Nothing has been sent anywhere.`);
+    say(`Found ${plural(found.length, "candidate key")}. Nothing has been sent anywhere.`);
     for (const { ref, label } of found) say(`  ${label}  ${ref}`);
     say("\nAsk the owner which are theirs to sell.");
   } else {
@@ -854,6 +859,7 @@ Sell spare AI usage and get paid in USDC. Provider keys are never printed, saved
 
   scan [--file PATH]          Find provider keys here, by name. Sends nothing.
   connect                     Print a link for the owner to approve.
+    --no-browser             Do not open the link in a browser.
     --wallet 0x… | --signature 0x…   Or sign in with the agent's own wallet.
     --ref CODE                Invite code of whoever sent you.
   plan --key REF [--key REF…] | --all   Check keys and draw up a plan. Lists nothing.

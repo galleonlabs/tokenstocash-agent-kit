@@ -4,14 +4,16 @@ Never echo a provider key while debugging. Every failure prints one sentence tha
 
 ## Connecting
 
+Before sharing any link, including a replacement, say "Disconnecting me later leaves existing listings live."
+
 | What you see | What to do |
 |---|---|
-| Waiting for approval (exit code 3) | The user has not pressed Connect. Show the link again, then run the same command. |
-| The code on the page does not match | Don't approve it. Run `disconnect`, then `connect`, and use the new link. |
-| The approval expired | Run `connect` again for a new link. |
-| The user sees "already used" and did not press Connect | Someone else approved it, and sales would be paid to them. Run `disconnect`, then `connect`. Send the new link privately. |
-| The account or wallet in the plan is not the user's | The same: `disconnect`, then `connect`. Don't approve the plan. |
-| This agent was disconnected | The owner ended it, or 30 days passed. Ask before running `connect` again. |
+| Waiting for approval (exit code 3) | Approval is still pending. Repeat the warning and show the same link, then run the same command. |
+| The code on the page does not match | Don't approve it. Run `disconnect`, then `connect --no-browser`. |
+| The approval expired | Run `connect --no-browser` for a new link. |
+| The user sees "already used" and did not press Connect | Someone else approved it, and sales would be paid to them. Run `disconnect`, then `connect --no-browser`. Send the new link privately. |
+| The account or wallet in the plan is not the user's | Don't approve the plan. Run `disconnect`, then `connect --no-browser`. |
+| This agent was disconnected | The owner ended it, or 30 days passed. Ask before running `connect --no-browser` again. |
 | 12 connected agents | The user removes one at https://tokensto.cash/agent. |
 | Could not reach tokensto.cash | Usually a sandbox without network access. Ask for access for this command. |
 | That signature does not match | Sign the message in `~/.config/tokenstocash/wallet-message.txt` exactly, with no line break added at the end. |

@@ -4,7 +4,7 @@ description: Sell the user's unused AI usage (spare or expiring Claude, OpenAI, 
 license: MIT
 metadata:
   author: tokensto.cash
-  version: "3.0.1"
+  version: "3.0.2"
   homepage: https://tokensto.cash/skills/sell-unused-tokens
 ---
 
@@ -31,13 +31,13 @@ If you have no shell, send the user to https://tokensto.cash/start instead. They
 
 **1. Find keys.** `ttc scan` lists provider keys in the environment and in this folder's `.env` files by name. It sends nothing and never shows a value. Look in another file with `--file PATH`.
 
-**2. Connect.** `ttc connect` prints a link and a short code. The link works for an hour.
+**2. Connect.** Run `ttc connect --no-browser` to get a link and a short code without opening the page. The link works for an hour. Before showing it, even on a retry, say "Disconnecting me later leaves existing listings live."
 
 **3. Ask once.** Send the user one message with:
 - what you found, and the question: which of these are theirs to sell, and does each provider allow it? An employer's key is not theirs.
 - whether the credit is already paid for: prepaid without automatic top-up, or included in a plan. A key billed after use can cost them more than it earns, so leave it out or use `--basis payg`.
 - whether they want a daily limit for each key. Without one, buyers can spend up to $10,000 a day on it.
-- the link and the code. They sign in and press Connect.
+- the warning from step 2, then the link and code. Ask them to sign in, check the code matches and press Connect.
 
 Skip anything they have already told you. Don't wait to hear that they pressed Connect: the next command waits for it.
 
@@ -55,7 +55,7 @@ Put `--daily` before the first `--key` to cover every key. `--all` takes everyth
 
 Tell the user what is on sale and what isn't, and why. Say that listings earn only when buyers use them. Never predict earnings.
 
-If a command exits with code 3, the user has not pressed Connect yet. Show them the link again.
+If a command exits with code 3, the CLI is still waiting for approval. Say "Disconnecting me later leaves existing listings live." and show them the link again.
 
 ## Keys
 
